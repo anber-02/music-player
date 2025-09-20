@@ -13,23 +13,17 @@ import {
 } from "react-native";
 
 import { loadUserSongs } from "@/lib/utils/loadUserSongs";
-import * as MediaLibrary from "expo-media-library";
-import { useNavigation } from "expo-router";
 
 export default function HomeScreen() {
-  const navigation = useNavigation();
   const [favorites, setFavorites] = useState<string[]>([]);
   const { setCurrentSong, setIsPlaying, currentMusic } = usePlayerStore(
     (state) => state
   );
   useEffect(() => {
     (async () => {
-      navigation.navigate("/detail-song");
-      const { status } = await MediaLibrary.requestPermissionsAsync();
-      if (status === "granted") {
-        loadUserSongs();
-        // await loadUserSongs(); // también puedes cargar las canciones de inmediato
-      }
+      console.log("Cargando canciones del usuario...");
+      await loadUserSongs();
+      // await loadUserSongs(); // también puedes cargar las canciones de inmediato
     })();
   }, []);
 
