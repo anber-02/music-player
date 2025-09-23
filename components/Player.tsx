@@ -1,12 +1,14 @@
 import { useBackgroundAudio } from "@/hooks/useBackgroundAudio";
-import { useModalStore } from "@/lib/store/modalStore";
 import { usePlayerStore } from "@/lib/store/playerStore";
 import { MaterialIcons } from "@expo/vector-icons";
-import { useEffect } from "react";
 
+import CustomSlider from "@/components/CustomSlider";
+import { StyledText } from "@/components/StyledText";
+import { useModalStore } from "@/lib/store/modalStore";
 import { type AudioPlayer } from "expo-audio";
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import CustomSlider from "./CustomSlider";
+import { useEffect } from "react";
+import { Image, StyleSheet, TouchableOpacity, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const Pause = () => <MaterialIcons name="pause" size={28} color={"#fff"} />;
 const Play = () => (
@@ -18,12 +20,14 @@ const Previous = () => (
 const Next = () => <MaterialIcons name="skip-next" size={28} color={"#fff"} />;
 
 export function Player() {
+  const insets = useSafeAreaInsets();
   const { setVisible } = useModalStore((state) => state);
   const { currentMusic, isPlaying, setIsPlaying, setCurrentMusic } =
     usePlayerStore((state) => state);
-  const { player, status } = useBackgroundAudio(
-    currentMusic.song?.audioUrl || null
-  );
+  const { player, status, setSource } = useBackgroundAudio();
+  useEffect(() => {
+    setSource(currentMusic.song?.audioUrl || null);
+  }, [currentMusic.song?.audioUrl]);
 
   useEffect(() => {
     if (isPlaying) {
@@ -31,7 +35,7 @@ export function Player() {
     } else {
       player.pause();
     }
-  }, [isPlaying, currentMusic]);
+  }, [isPlaying, currentMusic, player]);
 
   const handlePress = () => {
     setVisible(true);
@@ -69,25 +73,29 @@ export function Player() {
   };
 
   return (
-    <View style={styles.container}>
-      <View className="shadow-lg" style={styles.player}>
+    <View style={[styles.container, { paddingBottom: insets.bottom }]}>
+      <View style={styles.player}>
         <TouchableOpacity
           onPress={handlePress}
           style={{ display: "flex", flexDirection: "row", flex: 1, gap: 8 }}
         >
           <Image
-            style={{ width: 40, height: 40, borderRadius: 8 }}
+            style={{ width: 40, height: 40, borderRadius: 8, marginRight: 4 }}
             source={{ uri: currentMusic.song?.cover }}
           />
           <View>
-            <Text className="text-red-100 ">{currentMusic.song?.title}</Text>
-            <Text className="text-gray-400 ">
+            <StyledText fontSize="small">
+              {currentMusic.song?.title
+                .slice(0, 30)
+                .concat(currentMusic.song?.title.length > 30 ? "..." : "")}
+            </StyledText>
+            <StyledText fontSize="small" color="icon">
               {currentMusic.song?.artists.join(", ")}
-            </Text>
+            </StyledText>
           </View>
         </TouchableOpacity>
 
-        <View className="flex flex-row gap-3">
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 20 }}>
           <TouchableOpacity onPress={handlePrevious}>
             <Previous />
           </TouchableOpacity>
@@ -110,33 +118,33 @@ const SongControl = ({ player }: { player: AudioPlayer }) => {
     <CustomSlider
       onValueChange={(value) => {
         // esto despues
-        // player.seekTo(value);
+        player.seekTo(value);
       }}
       value={player.currentTime}
       minimumValue={0}
       maximumValue={player.duration}
-      trackHeight={2}
+      trackHeight={4}
       trackColor="transparent"
-      thumbSize={0}
+      thumbSize={5}
       // activeTrackColor="#fff"
     />
   );
 };
 
 const styles = StyleSheet.create({
-  // const colors = ["#383C70", "#071535", "#383C70"];
   container: {
     backgroundColor: "#071535ee",
     overflow: "hidden",
     padding: 8,
+    paddingBottom: 16,
     display: "flex",
     borderRadius: 8,
     justifyContent: "space-between",
     alignItems: "center",
     position: "absolute",
-    bottom: 80,
-    right: 6,
-    left: 6,
+    bottom: 0,
+    right: 0,
+    left: 0,
   },
   player: {
     paddingBottom: 5,

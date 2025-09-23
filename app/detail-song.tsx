@@ -1,14 +1,62 @@
-// 2. Crea un nuevo archivo: app/detail-song.tsx
 import { Layout } from "@/components/Layout";
-import { ThemedText } from "@/components/ThemedText";
-import { Next, Play, Previous } from "@/icons/controls";
+import { StyledText } from "@/components/StyledText";
+import { useBackgroundAudio } from "@/hooks/useBackgroundAudio";
+import { Next, Pause, Play, Previous } from "@/icons/controls";
 import { usePlayerStore } from "@/lib/store/playerStore";
-import React from "react";
-import { Dimensions, Image, StyleSheet, View } from "react-native";
+import React, { useEffect } from "react";
+import {
+  Dimensions,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 export default function DetailSongScreen() {
-  const { currentMusic } = usePlayerStore((state) => state);
+  const { currentMusic, isPlaying, setIsPlaying, setCurrentMusic } =
+    usePlayerStore((state) => state);
+  const { player } = useBackgroundAudio();
   const { song } = currentMusic;
+
+  useEffect(() => {
+    if (isPlaying) {
+      player.play();
+    } else {
+      player.pause();
+    }
+  }, [isPlaying, currentMusic, player]);
+
+  const playSound = () => {
+    setIsPlaying(!isPlaying);
+  };
+
+  const handleNext = () => {
+    const { song, songs, playlist } = currentMusic;
+
+    const currentIndex = songs.findIndex((s) => s.id === song?.id);
+    const nextIndex = (currentIndex + 1) % songs.length;
+    const nextSong = songs[nextIndex];
+
+    setCurrentMusic({
+      song: nextSong,
+      playlist: playlist,
+      songs: songs,
+    });
+  };
+
+  const handlePrevious = () => {
+    const { song, songs, playlist } = currentMusic;
+
+    const currentIndex = songs.findIndex((s) => s.id === song?.id);
+    const previousIndex = (currentIndex - 1 + songs.length) % songs.length;
+    const previousSong = songs[previousIndex];
+
+    setCurrentMusic({
+      song: previousSong,
+      playlist: playlist,
+      songs: songs,
+    });
+  };
 
   return (
     <Layout detail>
@@ -16,17 +64,21 @@ export default function DetailSongScreen() {
         <View style={styles.songInfo}>
           <Image style={styles.image} source={{ uri: song?.cover }} />
           <View style={styles.textContainer}>
-            <ThemedText type="title">{song?.title}</ThemedText>
-            <ThemedText style={styles.artist}>{song?.artists}</ThemedText>
+            <StyledText type="title">{song?.title}</StyledText>
+            <StyledText style={styles.artist}>{song?.artists}</StyledText>
           </View>
         </View>
 
         <View style={styles.controls}>
-          <Previous />
-          <Play />
-          <Next />
-          {/* <ThemedText>Sección de controles</ThemedText>
-          <ThemedText>Sección de controles</ThemedText> */}
+          <TouchableOpacity onPress={handlePrevious}>
+            <Previous />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={playSound}>
+            {isPlaying ? <Pause size={80} /> : <Play />}
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleNext}>
+            <Next />
+          </TouchableOpacity>
         </View>
       </View>
     </Layout>

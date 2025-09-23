@@ -1,8 +1,9 @@
 import { MaterialIcons } from "@expo/vector-icons";
 
-export const Pause = () => (
-  <MaterialIcons name="pause" size={28} color={"#fff"} />
+export const Pause = ({ size }: { size?: number }) => (
+  <MaterialIcons name="pause" size={size ?? 28} color="#fff" />
 );
+
 export const Play = () => (
   <MaterialIcons name="play-circle" size={80} color={"#fff"} />
 );

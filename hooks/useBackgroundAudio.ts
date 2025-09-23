@@ -1,30 +1,14 @@
-import {
-  setAudioModeAsync,
-  useAudioPlayer,
-  useAudioPlayerStatus,
-} from "expo-audio";
-import { useEffect } from "react";
+import { usePlayerContext } from "@/context/usePlayerContext";
+import { useBackgroundAudioStore } from "@/lib/store/useBackgroundAudio";
 
-export function useBackgroundAudio(source: string | null) {
-  const player = useAudioPlayer(source);
-  const status = useAudioPlayerStatus(player);
+export function useBackgroundAudio() {
+  const { source, setSource } = useBackgroundAudioStore();
+  const { player, status } = usePlayerContext();
 
-  useEffect(() => {
-    const setupAudioMode = async () => {
-      try {
-        await setAudioModeAsync({
-          playsInSilentMode: true,
-          shouldPlayInBackground: true,
-          interruptionMode: "duckOthers",
-          interruptionModeAndroid: "duckOthers",
-        });
-      } catch (error) {
-        console.log(error);
-      }
-    };
-
-    setupAudioMode();
-  }, []);
-
-  return { player, status };
+  return {
+    player,
+    status,
+    source,
+    setSource,
+  };
 }
