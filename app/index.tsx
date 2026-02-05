@@ -55,7 +55,12 @@ export default function HomeScreen() {
                 setCurrentSong(song);
               }}
             >
-              <Image source={{ uri: song.cover }} style={styles.songImage} />
+              <Image
+                source={{
+                  uri: "https://picsum.photos/id/1016/400/400",
+                }}
+                style={styles.songImage}
+              />
               <View style={styles.songInfo}>
                 <View>
                   <StyledText fontSize="medium">

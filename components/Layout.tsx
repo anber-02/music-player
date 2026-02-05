@@ -24,7 +24,10 @@ export function Layout({ children }: Props) {
       end={gradientValues.end}
       style={styles.container}
     >
-      <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1 }}>
+      <SafeAreaView
+        edges={["top", "left", "right", "bottom"]}
+        style={{ flex: 1 }}
+      >
         {children}
       </SafeAreaView>
     </LinearGradient>

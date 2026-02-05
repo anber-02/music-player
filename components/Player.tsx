@@ -6,6 +6,7 @@ import CustomSlider from "@/components/CustomSlider";
 import { StyledText } from "@/components/StyledText";
 import { useModalStore } from "@/lib/store/modalStore";
 import { type AudioPlayer } from "expo-audio";
+import { useNavigation } from "expo-router";
 import { useEffect } from "react";
 import { Image, StyleSheet, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -20,6 +21,7 @@ const Previous = () => (
 const Next = () => <MaterialIcons name="skip-next" size={28} color={"#fff"} />;
 
 export function Player() {
+  const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { setVisible } = useModalStore((state) => state);
   const { currentMusic, isPlaying, setIsPlaying, setCurrentMusic } =
@@ -38,7 +40,8 @@ export function Player() {
   }, [isPlaying, currentMusic, player]);
 
   const handlePress = () => {
-    setVisible(true);
+    navigation.navigate("detail-song");
+    // setVisible(true);
   };
   const playSound = () => {
     setIsPlaying(!isPlaying);
